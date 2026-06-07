@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PrApp – Die Präventions-App</title>
+    <meta name="theme-color" content="#111111">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-container">
+    <div class="top-header">
+        <h1>PrApp<span>.</span></h1>
+        <div style="display:flex; gap:8px;">
+            <a href="tel:03012074182" class="top-police-btn" style="background:#3498db;" title="Heimwegtelefon">📱</a>
+            <a href="tel:110" class="top-police-btn" style="background:#e74c3c;">🚨 110</a>
+        </div>
+    </div>
+
+    <div id="view-menu" class="view active">
+        <div class="menu-grid">
+            <button class="btn btn-amber menu-full" onclick="switchView('view-matrix')"><span class="icon">🛡️</span><span>1. LAGEZENTRUM & SOPs</span></button>
+            <button class="btn btn-dark" onclick="switchView('view-todo')"><span class="icon">📋</span><span>2. RISIKO-TO-DO</span></button>
+            <button class="btn btn-dark" onclick="switchView('view-radar')"><span class="icon">🎯</span><span>3. ALL-HAZARDS RADAR</span></button>
+            <button class="btn btn-dark" onclick="switchView('view-inventory')"><span class="icon">🎒</span><span>4. STAN & VORRÄTE</span></button>
+            <button class="btn btn-dark" onclick="switchView('view-skills')"><span class="icon">🎓</span><span>5. SKILL-LEVELS</span></button>
+            <button class="btn btn-dark" onclick="switchView('view-docs')"><span class="icon">📁</span><span>6. DOKUMENTE</span></button>
+            <button class="btn btn-dark" onclick="switchView('view-auto')"><span class="icon">🚗</span><span>7. AUTO-SOP</span></button>
+            <button class="btn btn-dark" onclick="switchView('view-log')"><span class="icon">📝</span><span>8. FAHNDUNGSBLATT</span></button>
+            <button class="btn btn-dark" onclick="switchView('view-argue')"><span class="icon">🗣️</span><span>9. GEGENREDE TRESOR</span></button>
+            <button class="btn btn-dark" onclick="switchView('view-training')"><span class="icon">🎮</span><span>10. ÜBUNGSSZENARIEN</span></button>
+            <button class="btn btn-dark" onclick="switchView('view-data')"><span class="icon">💾</span><span>11. DATENSICHERUNG</span></button>
+            <button class="btn btn-dark menu-full" style="border-color:#8e44ad;" onclick="switchView('view-audit')"><span class="icon">🏰</span><span>12. ZWIEBELSCHALEN-AUDIT</span></button>
+        </div>
+        <div style="text-align: center; margin-top: 20px; font-size: 10px; color: #555;">13. Ganzheitliche Vorsorge & Eigenschutz nach §32 StGB und BBK-Richtlinien.</div>
+    </div>
+
+    <div id="view-audit" class="view">
+        <h2>SCHUTZKONZEPT AUDIT</h2>
+        <div class="step-alert" style="border-left-color:#8e44ad; margin-bottom:15px;">
+            <strong>EXTREMISMUS & STALKING:</strong>
+            Prüfen und dokumentieren Sie hier regelmäßig die Sicherheit Ihres äußeren und inneren Zwiebelschalenprinzips.
+        </div>
+        <div id="auditContainer"></div>
+        <button class="btn btn-dark" style="margin-top:20px;" onclick="switchView('view-menu')">ZURÜCK</button>
+    </div>
+
+    <div id="view-matrix" class="view">
+        <h2>LAGEZENTRUM</h2>
+        <div id="matrix-form">
+            <div class="gf-section" style="border-left-color:#3498db;">
+                <h3 style="margin-top:0; color:#fff;">ALLGEMEINE GEFÄHRDUNGEN</h3>
+                <label class="gf-checkbox"><input type="checkbox" id="rm_wasser"> Nähe zu Flüssen / Tallage</label>
+                <label class="gf-checkbox"><input type="checkbox" id="rm_stadt"> Großstadt / Bahnhofsnähe</label>
+                <label class="gf-checkbox"><input type="checkbox" id="rm_chemie"> Nähe zu Chemie / Industrie</label>
+                <label class="gf-checkbox"><input type="checkbox" id="rm_auto"> Vielfahrer / weite Wege</label>
+                <label class="gf-checkbox"><input type="checkbox" id="rm_smart"> Digitale Abhängigkeit (Cloud)</label>
+            </div>
+            <div class="gf-section" style="border-left-color:#9b59b6;">
+                <h3 style="margin-top:0; color:#fff;">EXPONIERTHEIT</h3>
+                <label class="gf-checkbox"><input type="checkbox" id="rm_demokrat"> Aktive Rolle (Politik, Blogger)</label>
+                <label class="gf-checkbox"><input type="checkbox" id="rm_stalking"> Stalking-Verdacht</label>
+                <label class="gf-checkbox"><input type="checkbox" id="rm_erpressung"> Potenzielle Erpressbarkeit</label>
+            </div>
+            <button class="btn btn-amber" onclick="calculateRisks()">AUSWERTEN & SOPs GENERIEREN</button>
+            <button class="btn btn-dark" style="margin-top:10px;" onclick="switchView('view-menu')">ZURÜCK</button>
+        </div>
+        <div id="matrix-result" style="display:none; margin-top:20px;">
+            <div class="card" style="border-left-color: #e74c3c;">
+                <h3 style="margin-top:0; color:#e74c3c;">🔴 ERMITTELTE RISIKEN</h3>
+                <div id="risk-list"></div>
+            </div>
+            <div id="alarmplan-container" style="display:flex; flex-direction:column; gap:10px; margin-top:15px;"></div>
+            <button class="btn btn-dark" style="margin-top:25px;" onclick="document.getElementById('matrix-result').style.display='none'; document.getElementById('matrix-form').style.display='block';">WIEDERHOLEN</button>
+            <button class="btn btn-dark" onclick="switchView('view-menu')">ZURÜCK</button>
+        </div>
+    </div>
+
+    <div id="view-todo" class="view">
+        <h2>RISIKO-ERMITTLUNG</h2>
+        <div class="card" style="border-left-color:#3498db; background:#111; margin-bottom: 15px;">
+            <select id="catalogSelect" onchange="importFromCatalog()" style="margin-top:0;">
+                <option value="">-- Risiko aus Katalog wählen --</option>
+                <option value="Brand / Rauchentwicklung">Brand / Rauchentwicklung</option>
+                <option value="Hochwasser / Elementarschaden">Hochwasser / Elementarschaden</option>
+                <option value="Chemieunfall / Freisetzung">Chemieunfall / Freisetzung</option>
+                <option value="Evakuierung (Bombenfund)">Evakuierung (Bombenfund)</option>
+                <option value="Angriffe durch Extremisten">Angriffe durch Extremisten</option>
+                <option value="Erpressung / Kompromat">Erpressung / Kompromat</option>
+                <option value="Stromausfall (Blackout)">Stromausfall (Blackout)</option>
+                <option value="Verkehrsunfall / schwere Panne">Verkehrsunfall / schwere Panne</option>
+                <option value="Hacking / Identitätsdiebstahl">Hacking / Identitätsdiebstahl</option>
+                <option value="Stalking / Nachstellung">Stalking / Nachstellung</option>
+                <option value="Plötzlicher Jobverlust">Plötzlicher Jobverlust</option>
+                <option value="Schwere Krankheit / Unfall">Schwere Krankheit / Unfall</option>
+            </select>
+        </div>
+        <div class="card" style="border-left-color:#f39c12;" id="todoFormCard">
+            <h3 style="margin-top:0;">RISIKO BEWERTEN</h3>
+            <input type="text" id="todoRisk" placeholder="Identifizierte Gefahr (tippen oder wählen)" oninput="checkWorkflowTriggers()">
+            
+            <div id="workflowButtons" style="margin: 15px 0;">
+                <button id="btn_wf_brand" class="btn btn-dark" style="display:none; border-color:#e74c3c; color:#e74c3c; font-size:11px;" onclick="startWorkflow('wf_brand')">🔥 BRANDSCHUTZ ANALYSIEREN</button>
+                <button id="btn_wf_hw" class="btn btn-dark" style="display:none; border-color:#2980b9; color:#2980b9; font-size:11px;" onclick="startWorkflow('wf_hw')">🌊 HOCHWASSER-RISIKO ANALYSIEREN</button>
+                <button id="btn_wf_chem" class="btn btn-dark" style="display:none; border-color:#9b59b6; color:#9b59b6; font-size:11px;" onclick="startWorkflow('wf_chem')">☣️ CHEMIE-RISIKO ANALYSIEREN</button>
+                <button id="btn_wf_bomb" class="btn btn-dark" style="display:none; border-color:#e67e22; color:#e67e22; font-size:11px;" onclick="startWorkflow('wf_bomb')">💣 KAMPFMITTEL-RISIKO ANALYSIEREN</button>
+                <button id="btn_wf_terror" class="btn btn-dark" style="display:none; border-color:#34495e; color:#ccc; font-size:11px;" onclick="startWorkflow('wf_terror')">🛡️ TERROR- / EXTREMISMUS-RISIKO ANALYSIEREN</button>
+                <button id="btn_wf_erp" class="btn btn-dark" style="display:none; border-color:#8e44ad; color:#8e44ad; font-size:11px;" onclick="startWorkflow('wf_erp')">🎭 ERPRESSBARKEIT ANALYSIEREN</button>
+                <button id="btn_wf_stalking" class="btn btn-dark" style="display:none; border-color:#8e44ad; color:#8e44ad; font-size:11px;" onclick="startWorkflow('wf_stalking')">👁️ STALKING & VERFOLGUNG ANALYSIEREN</button>
+                <button id="btn_wf_blackout" class="btn btn-dark" style="display:none; border-color:#f1c40f; color:#f1c40f; font-size:11px;" onclick="startWorkflow('wf_blackout')">⚡ STROMAUSFALL ANALYSIEREN</button>
+                <button id="btn_wf_car" class="btn btn-dark" style="display:none; border-color:#27ae60; color:#27ae60; font-size:11px;" onclick="startWorkflow('wf_car')">🚗 KFZ-PANNE / UNFALL ANALYSIEREN</button>
+                <button id="btn_wf_hack" class="btn btn-dark" style="display:none; border-color:#3498db; color:#3498db; font-size:11px;" onclick="startWorkflow('wf_hack')">💻 HACKING / DATENSCHUTZ ANALYSIEREN</button>
+                <button id="btn_wf_job" class="btn btn-dark" style="display:none; border-color:#34495e; color:#ccc; font-size:11px;" onclick="startWorkflow('wf_job')">💼 JOBVERLUST ANALYSIEREN</button>
+                <button id="btn_wf_health" class="btn btn-dark" style="display:none; border-color:#e74c3c; color:#e74c3c; font-size:11px;" onclick="startWorkflow('wf_health')">🚑 KRANKHEIT / UNFALL ANALYSIEREN</button>
+            </div>
+
+            <div id="wf_brand" class="workflow-box" style="border-color:#e74c3c;">
+                <h4 style="color:#e74c3c; margin-top:0;">ANALYSE: BRANDSCHUTZ</h4>
+                <div id="brand_1" class="erp-step active"><div class="erp-question">1. Sind in allen Schlafräumen und Fluren funktionierende Rauchmelder?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('brand_1', 'brand_2')">JA</button><button class="erp-btn" onclick="finishWf('brand_1', 'Rauchmelder sofort nachrüsten und prüfen!', 'red', 'wf_brand')">NEIN</button></div></div>
+                <div id="brand_2" class="erp-step"><div class="erp-question">2. Ist ein Feuerlöscher oder ein Feuerlöschspray griffbereit?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('brand_2', 'brand_3')">JA</button><button class="erp-btn" onclick="finishWf('brand_2', 'Geeignetes Löschmittel (z.B. Schaum) besorgen.', 'yellow', 'wf_brand')">NEIN</button></div></div>
+                <div id="brand_3" class="erp-step"><div class="erp-question">3. Ist der Fluchtweg (Hausflur/Treppenhaus) frei von Stolperfallen?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('brand_3', 'Basis-Brandschutz ist erfüllt.', 'green', 'wf_brand')">JA</button><button class="erp-btn" onclick="finishWf('brand_3', 'Fluchtweg sofort von Schuhregalen/Müll befreien!', 'red', 'wf_brand')">NEIN</button></div></div>
+                <div id="wf_brand_result" class="erp-result-box"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="wf_hw" class="workflow-box" style="border-color:#2980b9;">
+                <h4 style="color:#2980b9; margin-top:0;">ANALYSE: HOCHWASSER</h4>
+                <div id="hw_1" class="erp-step active"><div class="erp-question">1. Wohnst am Berg/Hang oder im Tal/an Gewässern?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('hw_1', 'hw_berg')">Berg / Hang</button><button class="erp-btn" onclick="goToStep('hw_1', 'hw_tal')">Tal / Gewässer</button></div></div>
+                <div id="hw_berg" class="erp-step"><div class="erp-question">2. Besteht bei extremem Starkregen Gefahr von Sturzfluten / Schlammlawinen?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('hw_berg', 'Sandsäcke oder Schutzbretter für Türen bereithalten.', 'yellow', 'wf_hw')">JA</button><button class="erp-btn" onclick="finishWf('hw_berg', 'Geringes Risiko für Hochwasser.', 'green', 'wf_hw')">NEIN</button></div></div>
+                <div id="hw_tal" class="erp-step"><div class="erp-question">2. Besitzt das Haus eine funktionierende Rückstauklappe?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('hw_tal', 'hw_3')">JA</button><button class="erp-btn" onclick="finishWf('hw_tal', 'Rückstauklappe durch Fachfirma prüfen/einbauen lassen.', 'red', 'wf_hw')">NEIN</button></div></div>
+                <div id="hw_3" class="erp-step"><div class="erp-question">3. Lagern unwiederbringliche Werte / Stromanlagen direkt auf dem Kellerboden?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('hw_3', 'Werte in Regale stellen, Kellerstrom separat absichern.', 'yellow', 'wf_hw')">JA</button><button class="erp-btn" onclick="finishWf('hw_3', 'Kellernutzung ist gut vorbereitet.', 'green', 'wf_hw')">NEIN</button></div></div>
+                <div id="wf_hw_result" class="erp-result-box"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="wf_chem" class="workflow-box" style="border-color:#9b59b6;">
+                <h4 style="color:#9b59b6; margin-top:0;">ANALYSE: CHEMIE / GEFAHRSTOFF</h4>
+                <div id="chem_1" class="erp-step active"><div class="erp-question">1. Befinden sich Industrie- oder Chemieanlagen im Umkreis von 5 km?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('chem_1', 'chem_2')">JA</button><button class="erp-btn" onclick="finishWf('chem_1', 'Geringes Risiko für Industrieunfälle.', 'green', 'wf_chem')">NEIN</button></div></div>
+                <div id="chem_2" class="erp-step"><div class="erp-question">2. Kennst du die lokale Bedeutung der Sirenentöne (Warnung / Entwarnung)?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('chem_2', 'chem_3')">JA</button><button class="erp-btn" onclick="finishWf('chem_2', 'Bedeutung der Sirenentöne recherchieren.', 'yellow', 'wf_chem')">NEIN</button></div></div>
+                <div id="chem_3" class="erp-step"><div class="erp-question">3. Hast du Panzertape/Müllsäcke, um bei Gasalarm Fenster provisorisch abzudichten?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('chem_3', 'Sehr gute Vorbereitung (Shelter in Place).', 'green', 'wf_chem')">JA</button><button class="erp-btn" onclick="finishWf('chem_3', 'Breites Klebeband ins Inventar aufnehmen.', 'yellow', 'wf_chem')">NEIN</button></div></div>
+                <div id="wf_chem_result" class="erp-result-box"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="wf_bomb" class="workflow-box" style="border-color:#e67e22;">
+                <h4 style="color:#e67e22; margin-top:0;">ANALYSE: KAMPFMITTEL / EVAKUIERUNG</h4>
+                <div id="bomb_1" class="erp-step active"><div class="erp-question">1. Wohnst du in einem historischen Bombardierungsgebiet (Innenstadt/Industrie)?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('bomb_1', 'bomb_2')">JA</button><button class="erp-btn" onclick="finishWf('bomb_1', 'Geringes Risiko für Bombenfunde.', 'green', 'wf_bomb')">NEIN</button></div></div>
+                <div id="bomb_2" class="erp-step"><div class="erp-question">2. Hast du ein fertiges Notgepäck (Dokumente, Medikamente), falls du in 15 Min raus musst?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('bomb_2', 'bomb_3')">JA</button><button class="erp-btn" onclick="finishWf('bomb_2', 'Notgepäck (Fluchtrucksack) vorbereiten!', 'red', 'wf_bomb')">NEIN</button></div></div>
+                <div id="bomb_3" class="erp-step"><div class="erp-question">3. Hast du eine alternative Unterkunft (Freunde/Familie) für 1-2 Nächte?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('bomb_3', 'Sehr gut auf Evakuierungen vorbereitet.', 'green', 'wf_bomb')">JA</button><button class="erp-btn" onclick="finishWf('bomb_3', 'Mögliche Anlaufstellen vorab überlegen.', 'yellow', 'wf_bomb')">NEIN</button></div></div>
+                <div id="wf_bomb_result" class="erp-result-box"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="wf_terror" class="workflow-box" style="border-color:#34495e;">
+                <h4 style="color:#ccc; margin-top:0;">ANALYSE: TERRORISMUS / EXTREMISMUS</h4>
+                <div id="ter_1" class="erp-step active">
+                    <div class="erp-question">1. Gilt die Sorge einem allgemeinen Anschlag (z.B. nahegelegene Ziele, Events) oder einem gezielten Angriff auf dich (z.B. als Person des öffentlichen Lebens)?</div>
+                    <div class="erp-btn-group">
+                        <button class="erp-btn" onclick="goToStep('ter_1', 'ter_ziel')">GEZIELT (Extremisten)</button>
+                        <button class="erp-btn" onclick="goToStep('ter_1', 'ter_allg')">ALLGEMEIN (Terror)</button>
+                    </div>
+                </div>
+
+                <div id="ter_ziel" class="erp-step">
+                    <div class="erp-question">2. (Gezielt): Steht dein äußeres Zwiebelschalenprinzip (baulicher Schutz, Meldedatensperre) und gibt es feste Alarmpläne für Konfrontationen?</div>
+                    <div class="erp-btn-group">
+                        <button class="erp-btn" onclick="goToStep('ter_ziel', 'ter_ziel_2')">JA</button>
+                        <button class="erp-btn" onclick="finishWf('ter_ziel', 'Schutzkonzept prüfen. Siehe neues Modul: Zwiebelschalen-Audit!', 'red', 'wf_terror')">NEIN</button>
+                    </div>
+                </div>
+                <div id="ter_ziel_2" class="erp-step">
+                    <div class="erp-question">3. (Gezielt): Beherrschst du das innere Zwiebelschalenprinzip (Cooper-Skala, Impulskontrolle, verbale Grenzsetzung wie "Machen Sie mir sofort den Weg frei!")?</div>
+                    <div class="erp-btn-group">
+                        <button class="erp-btn" onclick="goToStep('ter_ziel_2', 'ter_ziel_3')">JA</button>
+                        <button class="erp-btn" onclick="finishWf('ter_ziel_2', 'Eskalationsspiralen, Impulskontrolle und körperliche Schutzhaltung trainieren.', 'yellow', 'wf_terror')">NEIN</button>
+                    </div>
+                </div>
+                <div id="ter_ziel_3" class="erp-step">
+                    <div class="erp-question">4. (Gezielt): Ist deine primäre Taktik bei Eskalation sofort "Öffentlichkeit herstellen" und Flucht, statt in den Kampf zu gehen?</div>
+                    <div class="erp-btn-group">
+                        <button class="erp-btn" onclick="finishWf('ter_ziel_3', 'Exzellentes Schutzkonzept gegen gezielte extremistische Angriffe.', 'green', 'wf_terror')">JA</button>
+                        <button class="erp-btn" onclick="finishWf('ter_ziel_3', 'Mindset ändern: Gegen Extremisten gilt immer Flucht/Öffentlichkeit/110. Heldenmut ist lebensgefährlich.', 'red', 'wf_terror')">NEIN</button>
+                    </div>
+                </div>
+
+                <div id="ter_allg" class="erp-step">
+                    <div class="erp-question">2. (Allgemein): Wohnst/arbeitest du nahe Hochwertzielen (Botschaften, bedrohte Einrichtungen) oder besuchst oft Großevents?</div>
+                    <div class="erp-btn-group">
+                        <button class="erp-btn" onclick="goToStep('ter_allg', 'ter_allg_2')">JA</button>
+                        <button class="erp-btn" onclick="finishWf('ter_allg', 'Geringes Basisrisiko. Wachsamkeit im Alltag (Code Gelb) beibehalten.', 'green', 'wf_terror')">NEIN</button>
+                    </div>
+                </div>
+                <div id="ter_allg_2" class="erp-step">
+                    <div class="erp-question">3. (Allgemein): Ist dir das "Run, Hide, Tell"-Prinzip geläufig und scannst du bei Ankunft in Gebäuden immer Notausgänge?</div>
+                    <div class="erp-btn-group">
+                        <button class="erp-btn" onclick="finishWf('ter_allg_2', 'Sehr gute Situational Awareness bei allgemeinen Gefahrenlagen.', 'green', 'wf_terror')">JA</button>
+                        <button class="erp-btn" onclick="finishWf('ter_allg_2', 'SOP \"Verhalten bei Anschlägen\" (Run, Hide, Tell) studieren und Notausgang-Scan angewöhnen.', 'yellow', 'wf_terror')">NEIN</button>
+                    </div>
+                </div>
+                <div id="wf_terror_result" class="erp-result-box" style="text-align:left;"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="wf_erp" class="workflow-box" style="border-color:#8e44ad;">
+                <h4 style="color:#8e44ad; margin-top:0;">ANALYSE: ERPRESSBARKEIT</h4>
+                <div id="erp_1" class="erp-step active"><div class="erp-question">1. Ist/war das Verhalten strafrechtlich relevant?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('erp_1', 'erp_2_ja')">JA</button><button class="erp-btn" onclick="goToStep('erp_1', 'erp_2_nein')">NEIN</button></div></div>
+                <div id="erp_2_ja" class="erp-step"><div class="erp-question">2. Strafrechtlich verjährt oder Strafe verbüßt?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('erp_2_ja', 'erp_4')">JA</button><button class="erp-btn" onclick="finishWf('erp_2_ja', 'Hilfe bei einer Beratungsstelle suchen (nicht zahlen!).', 'red', 'wf_erp')">NEIN</button></div></div>
+                <div id="erp_2_nein" class="erp-step"><div class="erp-question">2. Können/wollen Sie das Verhalten beenden?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('erp_2_nein', 'erp_4')">JA</button><button class="erp-btn" onclick="finishWf('erp_2_nein', 'Entscheiden, ob die Konsequenzen das Verhalten rechtfertigen.', 'yellow', 'wf_erp')">NEIN</button></div></div>
+                <div id="erp_4" class="erp-step"><div class="erp-question">3. Gesellschaftlich relevant / Ruinös?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('erp_4', 'Selbst öffentlich machen / Erpresser ins Leere laufen lassen.', 'green', 'wf_erp')">Lebbar</button><button class="erp-btn" onclick="finishWf('erp_4', 'Zeit gewinnen, gesellschaftlich proaktiv gegensteuern.', 'red', 'wf_erp')">Ruinös</button></div></div>
+                <div id="wf_erp_result" class="erp-result-box"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="wf_stalking" class="workflow-box" style="border-color:#8e44ad;">
+                <h4 style="color:#8e44ad; margin-top:0;">ANALYSE: STALKING & VERFOLGUNG</h4>
+                <div id="st_1" class="erp-step active"><div class="erp-question">1. Ist das äußere Zwiebelschalenprinzip (baulich/technisch, organisatorisch, personell) intakt?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('st_1', 'st_2')">JA</button><button class="erp-btn" onclick="finishWf('st_1', 'Schutzkonzept prüfen. Nutzen Sie dafür das neue Modul: Zwiebelschalen-Audit!', 'red', 'wf_stalking')">NEIN</button></div></div>
+                <div id="st_2" class="erp-step"><div class="erp-question">2. Beherrschst du das innere Zwiebelschalenprinzip (Aufmerksamkeit nach Cooper-Skala, Fluchtwege)?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('st_2', 'st_3')">JA</button><button class="erp-btn" onclick="finishWf('st_2', 'Situational Awareness (Cooper-Skala) und aktives Fluchtverhalten trainieren.', 'yellow', 'wf_stalking')">NEIN</button></div></div>
+                <div id="st_3" class="erp-step"><div class="erp-question">3. Sind Hilfesysteme (Frage "Ist Luisa hier?", Heimwegtelefon) verinnerlicht?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('st_3', 'Hervorragendes Stalking-Schutzkonzept.', 'green', 'wf_stalking')">JA</button><button class="erp-btn" onclick="finishWf('st_3', 'Notfall-Nummern (Heimwegtelefon 03012074182) einspeichern. Luisa-Code einprägen.', 'yellow', 'wf_stalking')">NEIN</button></div></div>
+                <div id="wf_stalking_result" class="erp-result-box" style="text-align:left;"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="wf_blackout" class="workflow-box" style="border-color:#f1c40f;">
+                <h4 style="color:#f1c40f; margin-top:0;">ANALYSE: STROMAUSFALL</h4>
+                <div id="bo_1" class="erp-step active"><div class="erp-question">1. Ist ein Notstrom-Backup (Powerstation / große Batterien) geladen und griffbereit?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('bo_1', 'bo_2')">JA</button><button class="erp-btn" onclick="finishWf('bo_1', 'Powerbank oder Powerstation anschaffen und Laderoutine einführen.', 'red', 'wf_blackout')">NEIN</button></div></div>
+                <div id="bo_2" class="erp-step"><div class="erp-question">2. Hast du einen Gaskocher und sind die Gasflaschen SICHER (gute Belüftung) gelagert?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('bo_2', 'bo_3')">JA</button><button class="erp-btn" onclick="finishWf('bo_2', 'Gaskocher besorgen! Warnung: Gasflaschen nie in unbelüfteten Kellern lagern!', 'yellow', 'wf_blackout')">NEIN</button></div></div>
+                <div id="bo_3" class="erp-step"><div class="erp-question">3. Hast du ausreichend Dosenlebensmittel und Wasser für min. 10 Tage?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('bo_3', 'Sehr gute Blackout-Resilienz.', 'green', 'wf_blackout')">JA</button><button class="erp-btn" onclick="finishWf('bo_3', 'BBK-Rechner nutzen und Vorrat an Dosenlebensmitteln aufbauen.', 'yellow', 'wf_blackout')">NEIN</button></div></div>
+                <div id="wf_blackout_result" class="erp-result-box"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="wf_car" class="workflow-box" style="border-color:#27ae60;">
+                <h4 style="color:#27ae60; margin-top:0;">ANALYSE: KFZ-PANNE / UNFALL</h4>
+                <div id="carwf_1" class="erp-step active"><div class="erp-question">1. Befinden sich Pannenset, Ersatzreifen und Warnwesten im Auto?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('carwf_1', 'carwf_2')">JA</button><button class="erp-btn" onclick="finishWf('carwf_1', 'Pannenset und Westen sofort ins Auto legen.', 'red', 'wf_car')">NEIN</button></div></div>
+                <div id="carwf_2" class="erp-step"><div class="erp-question">2. Hast du Betriebsflüssigkeiten (Öl, Kühlwasser) sowie Bargeld im Auto?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('carwf_2', 'carwf_3')">JA</button><button class="erp-btn" onclick="finishWf('carwf_2', 'Notgroschen und 1L Öl / Wasser im Kofferraum deponieren.', 'yellow', 'wf_car')">NEIN</button></div></div>
+                <div id="carwf_3" class="erp-step"><div class="erp-question">3. Liegen Wechselklamotten für eine ungeplante Hotel-Übernachtung bereit?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('carwf_3', 'Perfektes Fahrzeug-Setup.', 'green', 'wf_car')">JA</button><button class="erp-btn" onclick="finishWf('carwf_3', 'Kleine Tasche mit Wechselklamotten (Hotel-Kit) packen.', 'yellow', 'wf_car')">NEIN</button></div></div>
+                <div id="wf_car_result" class="erp-result-box"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="wf_hack" class="workflow-box" style="border-color:#3498db;">
+                <h4 style="color:#3498db; margin-top:0;">ANALYSE: HACKING / DATENSCHUTZ</h4>
+                <div id="hack_1" class="erp-step active"><div class="erp-question">1. Ist auf allen Endgeräten eine professionelle Anti-Viren-Software installiert und aktiv?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('hack_1', 'hack_2')">JA</button><button class="erp-btn" onclick="finishWf('hack_1', 'Sofort professionellen Virenschutz installieren.', 'red', 'wf_hack')">NEIN</button></div></div>
+                <div id="hack_2" class="erp-step"><div class="erp-question">2. Sind Datenschutz-Einstellungen (2FA aktiv, Social Media privat) konfiguriert?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('hack_2', 'Sehr gute Cyber-Sicherheit.', 'green', 'wf_hack')">JA</button><button class="erp-btn" onclick="finishWf('hack_2', 'Zwei-Faktor-Authentifizierung (2FA) für alle Haupt-Accounts aktivieren!', 'red', 'wf_hack')">NEIN</button></div></div>
+                <div id="wf_hack_result" class="erp-result-box"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="wf_job" class="workflow-box" style="border-color:#34495e;">
+                <h4 style="color:#ccc; margin-top:0;">ANALYSE: JOBVERLUST</h4>
+                <div id="job_1" class="erp-step active"><div class="erp-question">1. Existiert ein finanzieller Puffer (Rücklagen für 3-6 Monatsausgaben)?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('job_1', 'job_2')">JA</button><button class="erp-btn" onclick="finishWf('job_1', 'Ausgaben senken und konsequent Notgroschen aufbauen.', 'red', 'wf_job')">NEIN</button></div></div>
+                <div id="job_2" class="erp-step"><div class="erp-question">2. Ist eine Strategie für Weiterbildung oder der Aufbau eines 2. Standbeins (Nebengewerbe) aktiv?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('job_2', 'Hohe Resilienz im beruflichen Sektor.', 'green', 'wf_job')">JA</button><button class="erp-btn" onclick="finishWf('job_2', 'Optionen für ein Nebengewerbe oder Weiterbildung prüfen.', 'yellow', 'wf_job')">NEIN</button></div></div>
+                <div id="wf_job_result" class="erp-result-box"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="wf_health" class="workflow-box" style="border-color:#e74c3c;">
+                <h4 style="color:#e74c3c; margin-top:0;">ANALYSE: KRANKHEIT / UNFALL</h4>
+                <div id="heal_1" class="erp-step active"><div class="erp-question">1. Bestehen hinreichende Versicherungen (Unfallversicherung, Berufsunfähigkeit)?</div><div class="erp-btn-group"><button class="erp-btn" onclick="goToStep('heal_1', 'heal_2')">JA</button><button class="erp-btn" onclick="finishWf('heal_1', 'BU und Unfallversicherung zeitnah prüfen lassen.', 'red', 'wf_health')">NEIN</button></div></div>
+                <div id="heal_2" class="erp-step"><div class="erp-question">2. Sind Vorsorgevollmacht und Patientenverfügung ausgefüllt und auffindbar?</div><div class="erp-btn-group"><button class="erp-btn" onclick="finishWf('heal_2', 'Medizinische und finanzielle Absicherung ist exzellent.', 'green', 'wf_health')">JA</button><button class="erp-btn" onclick="finishWf('heal_2', 'Patientenverfügung erstellen und Angehörige informieren.', 'yellow', 'wf_health')">NEIN</button></div></div>
+                <div id="wf_health_result" class="erp-result-box"></div><button class="btn btn-dark" style="margin-top:15px; font-size:10px;" onclick="closeAllWorkflows()">X ABBRECHEN</button>
+            </div>
+
+            <div id="standardWorkflowBox">
+                <label style="color:#f39c12;">Schritt 1: Lässt sich die Gefahr meiden?</label>
+                <select id="todoChangeBehavior" onchange="toggleNohlMatrix()">
+                    <option value="">-- Bitte auswählen --</option>
+                    <option value="yes">JA - Gefahr kann eliminiert werden</option>
+                    <option value="no">NEIN - Risiko bleibt bestehen</option>
+                </select>
+                <div id="nohlMatrixBox" style="display:none; margin-top:15px; padding-top:15px; border-top:1px dashed #333;">
+                    <label style="color:#f39c12;">Schritt 2: Risikobewertung nach Nohl</label>
+                    <div class="input-grid">
+                        <div><label>Eintritts-W.</label><select id="nohlProb" onchange="calcNohl()"><option value="1">1 - Unwahrscheinlich</option><option value="2">2 - Möglich</option><option value="3">3 - Wahrscheinlich</option></select></div>
+                        <div><label>Schadensschwere</label><select id="nohlSev" onchange="calcNohl()"><option value="1">1 - Leicht</option><option value="2">2 - Mittel</option><option value="3">3 - Schwer</option></select></div>
+                    </div>
+                    <div id="nohlResult">Risiko-Score: Bitte bewerten</div>
+                </div>
+            </div>
+
+            <div id="todoActionBox" style="display:none; margin-top:15px; padding-top:15px; border-top:1px dashed #333;">
+                <label style="color:#f39c12;">Schritt 3: Maßnahme definieren</label>
+                <input type="text" id="todoAction" placeholder="Maßnahme">
+                <input type="date" id="todoDate">
+            </div>
+            <button class="btn btn-amber" style="margin-top:15px;" onclick="addTodo()">BEURTEILUNG SPEICHERN</button>
+        </div>
+        <div id="todoContainer" style="margin-top: 20px;"></div>
+        <button class="btn btn-dark" style="margin-top:20px;" onclick="switchView('view-menu')">ZURÜCK</button>
+    </div>
+
+    <div id="view-radar" class="view">
+        <h2>ALL-HAZARDS RADAR</h2>
+        <canvas id="radarCanvas" width="300" height="300"></canvas>
+        <div class="dash-box"><div class="dash-label">REIFEGRAD-SCORE</div><div class="dash-val" id="radarOverallScore">0%</div></div>
+        <button class="btn btn-amber" style="margin-top:20px;" onclick="document.getElementById('radarSliders').style.display='block'">AKTUALISIEREN</button>
+        <div id="radarSliders" class="radar-slider-box">
+            <div class="slider-group"><label>Baulich</label><input type="range" id="sl_bau" min="1" max="4" value="1" oninput="updateRadarSl('bau')"><div class="slider-desc" id="desc_bau"></div></div>
+            <div class="slider-group"><label>Organisatorisch</label><input type="range" id="sl_org" min="1" max="4" value="1" oninput="updateRadarSl('org')"><div class="slider-desc" id="desc_org"></div></div>
+            <div class="slider-group"><label>Personell</label><input type="range" id="sl_per" min="1" max="4" value="1" oninput="updateRadarSl('per')"><div class="slider-desc" id="desc_per"></div></div>
+            <div class="slider-group"><label>Taktisch</label><input type="range" id="sl_tak" min="1" max="4" value="1" oninput="updateRadarSl('tak')"><div class="slider-desc" id="desc_tak"></div></div>
+            <div class="slider-group"><label>Ausrüstung</label><input type="range" id="sl_equ" min="1" max="4" value="1" oninput="updateRadarSl('equ')"><div class="slider-desc" id="desc_equ"></div></div>
+            <div class="slider-group"><label>Resilienz (Vorräte)</label><input type="range" id="sl_sup" min="1" max="4" value="1" oninput="updateRadarSl('sup')"><div class="slider-desc" id="desc_sup"></div></div>
+            <button class="btn btn-dark" style="margin-top:15px;" onclick="saveRadar()">SPEICHERN</button>
+        </div>
+        <button class="btn btn-dark" style="margin-top:20px;" onclick="switchView('view-menu')">ZURÜCK</button>
+    </div>
+
+    <div id="view-inventory" class="view">
+        <h2>STAN & VORRÄTE</h2>
+        <div class="card" style="border-left-color:#2980b9; margin-bottom:20px;">
+            <h3 style="margin-top:0;">🥫 BBK VORRATS-RECHNER</h3>
+            <div class="input-grid"><div><label>Personen</label><input type="number" id="bbkPers" value="1"></div><div><label>Tage</label><input type="number" id="bbkDays" value="10"></div><div><label>Haustiere</label><input type="number" id="bbkDogs" value="0"></div></div>
+            <button class="btn btn-dark" style="border-color:#2980b9; color:#2980b9; margin-top:15px;" onclick="calcBBK()">BERECHNEN</button>
+            <div id="bbkResult" style="margin-top:15px; font-size:13px; color:#ccc; display:none; background:#111; padding:10px; border-radius:4px; border:1px solid #333;"></div>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:20px;">
+            <input type="text" id="inventoryNameInput" placeholder="Neue Liste (z.B. EDC)">
+            <button class="btn btn-amber" style="padding:10px; width:auto; margin:0;" onclick="addInventoryList()">+</button>
+        </div>
+        <div id="inventoryContainer"></div>
+        <button class="btn btn-dark" style="margin-top:20px;" onclick="switchView('view-menu')">ZURÜCK</button>
+    </div>
+
+    <div id="view-skills" class="view">
+        <h2>SKILL-MATRIX</h2>
+        <div class="card" style="border-left-color:#e74c3c;">
+            <h3 style="margin-top:0;">🚑 ERSTE HILFE</h3><input type="date" id="skillEhDate" onchange="checkSkills()"><div id="skillEhAlert" style="margin-top:10px; font-size:12px; font-weight:bold; padding:8px; border-radius:4px; display:none;"></div>
+        </div>
+        <div class="card" style="border-left-color:#f39c12;">
+            <h3 style="margin-top:0;">🧯 FEUER & GEFAHR</h3>
+            <label class="gf-checkbox" style="margin-top:0;"><input type="checkbox" id="sk_feuer" onchange="saveSkills()"> Löscher-Bedienung bekannt.</label>
+            <label class="gf-checkbox"><input type="checkbox" id="sk_wasser" onchange="saveSkills()"> Hauptwasser/Strom abdrehen geübt.</label>
+        </div>
+        <div class="card" style="border-left-color:#3498db;">
+            <h3 style="margin-top:0;">🥋 DEESKALATION & TAKTIK</h3>
+            <label class="gf-checkbox" style="margin-top:0;"><input type="checkbox" id="sk_deesk" onchange="saveSkills()"> Selbstverteidigungskurs.</label>
+            <label class="gf-checkbox"><input type="checkbox" id="sk_cooper" onchange="saveSkills()"> Cooper-Farbskala präsent.</label>
+        </div>
+        <button class="btn btn-dark" style="margin-top:20px;" onclick="switchView('view-menu')">ZURÜCK</button>
+    </div>
+
+    <div id="view-docs" class="view">
+        <h2>DOKUMENTE & ANALOG</h2>
+        <div class="card" style="border-left-color:#3498db;">
+            <h3 style="margin-top:0;">💾 DOKUMENTENSAFE</h3>
+            <div id="docsList"></div>
+            
+            <div style="margin-top: 15px; padding-top:15px; border-top: 1px dashed #333;">
+                <label>Dokumentenscan hinzufügen (Ausweis, Vertrag)</label>
+                <input type="file" id="docScanInput" accept="image/*" style="padding:10px; background:#111; border:1px dashed #333;" onchange="processDocScan(event)">
+                <div id="docScanContainer" style="margin-top:10px; display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
+        </div>
+        <div class="card" style="border-left-color:#f39c12;">
+            <h3 style="margin-top:0;">📻 ANALOG-FALLBACK</h3>
+            <input type="text" id="doc_treff" placeholder="Offline-Treffpunkt" oninput="saveDocsAnalog()">
+            <label class="gf-checkbox" style="margin-top:15px;"><input type="checkbox" id="doc_kontakte" onchange="saveDocsAnalog()"> Telefonnummern auf Papier</label>
+            <label class="gf-checkbox"><input type="checkbox" id="doc_radio" onchange="saveDocsAnalog()"> Kurbelradio & Batterien</label>
+            <label class="gf-checkbox"><input type="checkbox" id="doc_cash" onchange="saveDocsAnalog()"> Bargeldreserve</label>
+        </div>
+        <button class="btn btn-dark" style="margin-top:20px;" onclick="switchView('view-menu')">ZURÜCK</button>
+    </div>
+
+    <div id="view-auto" class="view">
+        <h2>AUTO-SOP & WARTUNG</h2>
+        <div class="card" style="border-left-color:#e74c3c;">
+            <h3 style="margin-top:0;">🚨 UNFALL-GUIDE</h3>
+            <div class="step-alert" style="border-left-color:#e74c3c;"><strong>1. ABSICHERN</strong>Warnblinker, Warnweste, Warndreieck.</div>
+            <div class="step-alert" style="border-left-color:#f39c12;"><strong>2. RETTEN & RUFEN</strong>112 wählen. Erste Hilfe.</div>
+            <div class="step-alert" style="border-left-color:#3498db;"><strong>3. DOKUMENTIEREN</strong>Fotos machen.</div>
+        </div>
+        <div class="card" style="border-left-color:#27ae60;">
+            <h3 style="margin-top:0;">🎒 KFZ-NOTFALL-SET</h3>
+            <div id="carList"></div>
+        </div>
+        <div class="card" style="border-left-color:#9b59b6;"><div class="input-grid"><div><label>TÜV</label><input type="month" id="car_tuv" onchange="saveCarAnalog()"></div><div><label>Ölwechsel</label><input type="date" id="car_oil" onchange="saveCarAnalog()"></div></div></div>
+        <button class="btn btn-dark" style="margin-top:20px;" onclick="switchView('view-menu')">ZURÜCK</button>
+    </div>
+
+    <div id="view-log" class="view">
+        <h2>FAHNDUNGSBLATT</h2>
+        
+        <div class="step-alert" style="border-left-color:#f39c12; margin-bottom:15px;">
+            <strong>TIPP FÜR DEN ERST-IMPULS:</strong>
+            Unter Stress verblassen Erinnerungen extrem schnell! Sprechen Sie die ersten Eindrücke (Figur, Kleidung, Besonderheiten) sofort als Video oder Sprachnachricht auf Ihrem Handy ein, bevor Sie diese detaillierte Liste ausfüllen.
+        </div>
+
+        <div class="card" style="border-left-color:#27ae60;">
+            <input type="text" id="logTitle" placeholder="Titel / Vorfall">
+            <div style="display:flex; gap:5px;"><input type="text" id="logOrt" placeholder="Ort (GPS oder manuell)"><button class="btn btn-dark" style="width:auto; padding:0 10px;" onclick="getGPSForLog()">📍</button></div>
+            
+            <div style="margin: 10px 0; background: #000; padding: 10px; border-radius: 4px; border: 1px solid #333;">
+                <label style="margin-top:0; color:#fff;">Kategorie:</label>
+                <div class="input-grid">
+                    <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="chk_beleidigung"> Beleidigung / Bedrohung</label>
+                    <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="chk_gewalt"> Körperliche Gewalt</label>
+                    <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="chk_verfolgung"> Stalking / Nachstellung</label>
+                    <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="chk_sach"> Sachbeschädigung</label>
+                </div>
+            </div>
+
+            <p style="font-size:11px; color:#aaa; font-style:italic;">Hinweis: Füllen Sie nur aus, was Sie noch sicher wissen. Lieber Felder leer lassen, als raten!</p>
+
+            <details class="tactical-details"><summary>👤 1. ALLGEMEIN & GESICHT</summary>
+                <div class="signalement-section">
+                    <label>Geschlecht & Alter</label>
+                    <select id="t_geschlecht"><option value="">Keine Angabe</option><option value="Männlich">Männlich</option><option value="Weiblich">Weiblich</option><option value="Anders/Nicht sicher">Anders/Nicht sicher</option></select>
+                    <div class="input-grid"><div><input type="number" id="t_groesse" placeholder="Größe (ca. cm)"></div><div><input type="number" id="t_alter" placeholder="Alter (ca.)"></div></div>
+                    
+                    <label>Figur</label>
+                    <select id="t_figur"><option value="">Keine Angabe</option><option value="hager">hager</option><option value="schlank">schlank</option><option value="dick">dick</option></select>
+                    <input type="text" id="t_figur_anders" placeholder="Andere Figur...">
+                    
+                    <label>Gesichtsform</label>
+                    <select id="t_gesicht"><option value="">Keine Angabe</option><option value="rund">Rund</option><option value="oval">Oval</option><option value="eckig">Eckig</option></select>
+                    
+                    <label>Auffälligkeiten Gesicht</label>
+                    <div class="input-grid">
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_brille"> Brille</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_sonnenbrille"> Sonnenbrille</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_pickel"> Pickel / Narben</label>
+                    </div>
+                    <div class="input-grid">
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_blass"> Blass</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_braun"> Gebräunt</label>
+                    </div>
+
+                    <label>Augen & Nase & Mund</label>
+                    <select id="t_augen"><option value="">Augenfarbe (Keine Angabe)</option><option value="Blau">Blau</option><option value="Grau">Grau</option><option value="Grün">Grün</option><option value="Braun">Braun</option></select>
+                    <select id="t_augenbrauen"><option value="">Augenbrauen (Keine Angabe)</option><option value="Buschig">Buschig</option><option value="Zusammengewachsen">Zusammengewachsen</option></select>
+                    <select id="t_nase"><option value="">Nase (Keine Angabe)</option><option value="Klein">Klein</option><option value="Groß">Groß</option></select>
+                    <select id="t_mund"><option value="">Lippen (Keine Angabe)</option><option value="Voll">Voll</option><option value="Schmal">Schmal</option></select>
+                    <input type="text" id="t_zaehne" placeholder="Auffällige Zähne? (Lücken, Gold...)">
+                </div>
+            </details>
+
+            <details class="tactical-details"><summary>✂️ 2. HAARE, BART & BESONDERHEITEN</summary>
+                <div class="signalement-section">
+                    <label>Bart</label>
+                    <select id="t_bart"><option value="">Keine Angabe</option><option value="Kein Bart">Kein Bart</option><option value="Drei-Tage-Bart">Drei-Tage-Bart</option><option value="Vollbart">Vollbart</option><option value="Kinnbart">Kinnbart</option><option value="Schnurrbart">Schnurrbart</option></select>
+                    
+                    <label>Haarfarbe</label>
+                    <select id="t_haare"><option value="">Keine Angabe</option><option value="Blond">Blond</option><option value="Schwarz">Schwarz</option><option value="Braun">Braun</option><option value="Brünett">Brünett</option><option value="Rot">Rot</option><option value="Glatze/Rasiert">Glatze/Rasiert</option></select>
+                    
+                    <label>Erscheinung</label>
+                    <div class="input-grid">
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_gepflegt"> Gepflegt</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_ungepflegt"> Ungepflegt</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_tattoos"> Tätowierungen</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_schmuck"> Ringe/Ketten/Piercings</label>
+                    </div>
+                    <input type="text" id="t_tattoos_wo" placeholder="Wenn Tattoos/Schmuck: Was und wo?">
+                </div>
+            </details>
+
+            <details class="tactical-details"><summary>🗣️ 3. SPRACHE & STIMME</summary>
+                <div class="signalement-section">
+                    <label>Sprache</label>
+                    <select id="t_sprache"><option value="">Keine Angabe</option><option value="Deutsch">Deutsch</option><option value="Englisch">Englisch</option></select>
+                    <input type="text" id="t_sprache_anders" placeholder="Andere Sprache?">
+                    
+                    <label>Dialekt / Akzent</label>
+                    <select id="t_akzent"><option value="">Keine Angabe</option><option value="Hochdeutsch">Hochdeutsch</option><option value="Gebrochen Deutsch/Akzent">Gebrochen Deutsch/Akzent</option><option value="Dialekt">Dialekt</option></select>
+                    <input type="text" id="t_akzent_welcher" placeholder="Wenn Akzent/Dialekt: Welcher?">
+                    
+                    <label>Ausdrucksweise</label>
+                    <div class="input-grid">
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_gewaehlt"> Gewählt</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_beleidigend"> Beleidigend</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_unsicher"> Unsicher</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_vulgaer"> Vulgär</label>
+                    </div>
+                    <input type="text" id="t_fuellworte" placeholder="Bestimmte Wörter/Füllsel (z.B. 'ähm', 'halt')?">
+                    
+                    <label>Stimme</label>
+                    <div class="input-grid">
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_stimme_hoch"> Sehr hoch</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_stimme_tief"> Sehr tief</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_stimme_leise"> Leise</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_stimme_laut"> Laut</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_stimme_schnell"> Schnell gesprochen</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_stimme_langsam"> Langsam gesprochen</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_stimme_stottern"> Stottern</label>
+                        <label class="gf-checkbox gf-checkbox-sm"><input type="checkbox" id="t_stimme_nasal"> Näseln/nuscheln</label>
+                    </div>
+                </div>
+            </details>
+
+            <details class="tactical-details"><summary>🎒 4. KLEIDUNG, WAFFEN & FLUCHT</summary>
+                <div class="signalement-section">
+                    <label>Kleidung</label>
+                    <input type="text" id="t_kopf" placeholder="Kopfbedeckung (Mütze, Kappe)?">
+                    <select id="t_bein"><option value="">Beinbekleidung</option><option value="Hose">Hose</option><option value="Rock">Rock</option><option value="Kurze Hose">Kurze Hose</option></select>
+                    <select id="t_oberteil"><option value="">Oberbekleidung</option><option value="Jacke">Jacke</option><option value="Mantel">Mantel</option><option value="Hemd">Hemd</option><option value="Pullover">Pullover</option><option value="T-Shirt">T-Shirt</option></select>
+                    <input type="text" id="t_aufdruck" placeholder="Auffälliger Aufdruck (Slogan, Marke, Gruppierung)?">
+                    
+                    <label>Bewaffnung</label>
+                    <select id="t_waffe"><option value="">Keine / Nicht gesehen</option><option value="Messer">Messer</option><option value="Schusswaffe">Schusswaffe</option><option value="Glasflasche">Glasflasche</option></select>
+                    <input type="text" id="t_waffe_anders" placeholder="Andere Waffe oder Typ?">
+                    
+                    <label>Flucht & Fahrzeug</label>
+                    <input type="text" id="t_fluchtrichtung" placeholder="In welche Richtung geflüchtet?">
+                    <select id="t_fahrzeug"><option value="">Kein Fahrzeug gesehen</option><option value="PKW">PKW</option><option value="Motorrad/Roller">Motorrad/Motorroller</option><option value="Fahrrad">Fahrrad</option><option value="E-Scooter">E-Scooter</option></select>
+                    <div class="input-grid"><div><input type="text" id="t_fz_typ" placeholder="Typ/Marke"></div><div><input type="text" id="t_fz_farbe" placeholder="Farbe"></div></div>
+                    <input type="text" id="t_fz_kennzeichen" placeholder="Kennzeichen (auch Fragmente!)">
+                </div>
+            </details>
+
+            <label style="margin-top: 15px;">Beweisfoto anhängen</label>
+            <input type="file" id="logPhotoInput" accept="image/*" style="padding:10px; background:#111; border:1px dashed #333;">
+            <div style="display:flex; gap:10px; margin:15px 0;">
+                <label class="gf-checkbox gf-checkbox-sm" style="flex:1;"><input type="checkbox" id="chk_zeugen"> 👁️ Zeugen anwesend</label>
+                <label class="gf-checkbox gf-checkbox-sm" style="flex:1;"><input type="checkbox" id="chk_beweise"> 📸 Beweise gesichert</label>
+            </div>
+            
+            <label>Sonstige Beobachtungen / Hergang</label>
+            <textarea id="logDesc" placeholder="Hatten Sie den Täter vorher schon einmal gesehen? Wie lief die Situation genau ab?"></textarea>
+            
+            <button class="btn btn-green" onclick="processAndAddLog()">MELDEN & SICHERN</button>
+        </div>
+        <div id="logContainer"></div>
+        <button class="btn btn-dark" onclick="switchView('view-menu')">ZURÜCK</button>
+    </div>
+
+    <div id="view-argue" class="view">
+        <h2>GEGENREDE TRESOR</h2>
+        <div class="card" style="border-left-color:#3498db;"><input type="text" id="argThema" placeholder="Thema"><textarea id="argText" placeholder="Argumentation..."></textarea><button class="btn btn-dark" onclick="addArgue()">SPEICHERN</button></div>
+        <div id="argueContainer"></div>
+        <button class="btn btn-dark" onclick="switchView('view-menu')">ZURÜCK</button>
+    </div>
+
+    <div id="view-training" class="view">
+        <h2>ÜBUNGSSZENARIEN</h2>
+        <div class="card" style="border-left-color:#9b59b6; background: #111; margin-bottom: 20px;">
+            <h3 style="margin-top:0; color:#fff; font-size: 14px;">SZENARIO IMPORTIEREN</h3>
+            <p style="font-size:11px; color:#aaa; margin-top:0;">Lade hier eine .json Datei mit einem eigenen Übungsszenario hoch.</p>
+            <input type="file" id="scenarioFileInput" accept=".json" style="display:none" onchange="importScenarioFile(event)">
+            <button class="btn btn-dark" style="border-color:#9b59b6; color:#9b59b6; font-size: 11px;" onclick="document.getElementById('scenarioFileInput').click()">📂 .JSON DATEI LADEN</button>
+        </div>
+        <div id="trainingListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div id="training-active" style="display:none;">
+            <div class="card" style="border-left-color: #3498db;">
+                <h3 id="train-title" style="margin-top:0; color:#fff;"></h3>
+                <div style="height:1px; background:#333; margin:10px 0;"></div>
+                <p id="train-situation" style="font-size: 14px; line-height: 1.4; color: #ccc;"></p>
+                <strong id="train-question" style="color: #f39c12; display:block; margin: 15px 0 10px 0;"></strong>
+                <div id="train-options" style="display:flex; flex-direction:column; gap:10px;"></div>
+                <div id="train-feedback" style="display:none; padding:15px; border-radius:4px; margin-top:15px; font-weight:bold;"></div>
+                <button id="train-next-btn" class="btn btn-amber" style="display:none; margin-top:20px;" onclick="renderNode()">WEITER</button>
+            </div>
+        </div>
+        <button class="btn btn-dark" style="margin-top:20px;" onclick="switchView('view-menu'); document.getElementById('trainingListContainer').style.display='flex'; document.getElementById('training-active').style.display='none';">ZURÜCK ZUM MENÜ</button>
+    </div>
+
+    <div id="view-data" class="view">
+        <h2>DATENSICHERUNG</h2>
+        <div class="card" style="border-left-color:#f39c12;">
+            <h3 style="margin-top:0; color:#fff;">SYSTEM BACKUP</h3>
+            <button class="btn btn-amber" onclick="exportData()">💾 ALLES EXPORTIEREN</button>
+            <input type="file" id="importDataInput" accept=".json" style="display:none" onchange="importData(event)">
+            <button class="btn btn-dark" style="margin-top:15px;" onclick="document.getElementById('importDataInput').click()">📂 DATEN IMPORTIEREN</button>
+        </div>
+        <button class="btn btn-dark" onclick="switchView('view-menu')">ZURÜCK</button>
+    </div>
+
+</div>
+
+<div class="fab" onclick="document.getElementById('sosModal').style.display='flex'; getGPSForSOS();">🚨</div>
+<div id="sosModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; padding: 20px; box-sizing: border-box; flex-direction: column; justify-content: center; align-items: center;">
+    <h2 style="color:#e74c3c;">AKUTE GEFAHR</h2>
+    <div class="gps-box" id="gpsDisplay">Ortung läuft...</div>
+    <a href="tel:110" class="btn btn-red" style="padding: 30px 10px; font-size: 22px; width:100%; margin-bottom:20px; text-decoration:none;">🚨 ECHTER NOTRUF 110</a>
+    <button class="btn" style="background:#222; color:#aaa; border:1px dashed #555; margin-bottom:10px;" onclick="startFakeCall()">🎭 Fake-Anruf (Simulation)</button>
+    <div style="display:flex; gap:10px; width:100%;">
+        <button class="btn" style="background:#222; color:#aaa; font-size: 11px; flex:1;" onclick="window.location.href='tel:03012074182'">📱 Heimweg-Tel.</button>
+        <button class="btn" style="background:#222; color:#aaa; font-size: 11px; flex:1;" onclick="showLuisa()">🍸 "Ist Luisa hier?"</button>
+    </div>
+    <button class="btn btn-dark" style="margin-top:30px;" onclick="document.getElementById('sosModal').style.display='none'">ABBRECHEN</button>
+</div>
+
+<div id="fakeCallScreen" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 4000; padding: 20px; box-sizing: border-box; flex-direction: column; justify-content: center; align-items: center; background: #111;">
+    <div class="call-avatar" style="width: 100px; height: 100px; background: #3498db; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin-bottom: 20px;">🚓</div>
+    <div class="call-title" style="font-size: 32px; color: white; font-weight: bold; margin-bottom: 5px;">Polizei Notruf 110</div>
+    <div class="call-timer" id="fakeCallTimer" style="font-size: 18px; color: #aaa; margin-bottom: 40px; font-family: monospace;">Wähle...</div>
+    <div style="flex-grow: 1;"></div>
+    <button class="call-btn-red" style="width: 80px; height: 80px; border-radius: 50%; background: #e74c3c; border: none; color: white; font-size: 30px; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 0 20px rgba(231,76,60,0.5);" onclick="stopFakeCall()">📞</button>
+    <div style="margin-top: 10px; color: #aaa;">Auflegen</div>
+    <div style="height: 50px;"></div>
+</div>
+
+<div id="luisaScreen" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 3000; padding: 20px; box-sizing: border-box; flex-direction: column; justify-content: center; align-items: center; text-align: center;" onclick="this.style.display='none';">
+    <h1 style="font-size: 40px; color: white; border: none;">IST LUISA HIER?</h1>
+    <p style="font-size: 20px; color: #aaa;">Ich fühle mich bedrängt / bedroht.<br><br>Bitte rufen Sie mir unauffällig ein Taxi oder die Polizei und bringen Sie mich in einen sicheren Raum.</p>
+    <div style="font-size: 10px; color: #444; position: absolute; bottom: 20px;">Zum Schließen tippen</div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
